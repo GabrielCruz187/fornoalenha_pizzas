@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Button } from '../components/ui/Button'
 import { PizzaPricingCard } from '../components/menu/PizzaPricingCard'
+import { DeliveryZonesCard } from '../components/menu/DeliveryZonesCard'
 import { ProductFormModal } from '../components/menu/ProductFormModal'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { useProductsStore } from '../store/useProductsStore'
@@ -48,6 +49,7 @@ export function MenuPage() {
       />
 
       <PizzaPricingCard />
+      <DeliveryZonesCard />
 
       <div className="flex flex-col gap-6">
         {grouped.map(({ category, items }, sectionIdx) => (

@@ -43,6 +43,7 @@ export function NewOrderPage() {
   const [address, setAddress] = useState('')
   const [addressReference, setAddressReference] = useState('')
   const [deliveryFee, setDeliveryFee] = useState('')
+  const [deliveryZoneId, setDeliveryZoneId] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('dinheiro')
   const [changeFor, setChangeFor] = useState('')
   const [discount, setDiscount] = useState('')
@@ -98,6 +99,7 @@ export function NewOrderPage() {
     setAddress('')
     setAddressReference('')
     setDeliveryFee('')
+    setDeliveryZoneId('')
     setPaymentMethod('dinheiro')
     setChangeFor('')
     setDiscount('')
@@ -172,6 +174,8 @@ export function NewOrderPage() {
                 onAddressReferenceChange={setAddressReference}
                 deliveryFee={deliveryFee}
                 onDeliveryFeeChange={setDeliveryFee}
+                deliveryZoneId={deliveryZoneId}
+                onDeliveryZoneChange={setDeliveryZoneId}
               />
             </Section>
 

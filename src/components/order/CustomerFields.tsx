@@ -1,5 +1,6 @@
 import { Bike, Store, UserCheck } from 'lucide-react'
-import { TextField } from '../ui/FormControls'
+import { SelectField, TextField } from '../ui/FormControls'
+import { useDeliveryZonesStore } from '../../store/useDeliveryZonesStore'
 import { cn } from '../../lib/cn'
 import { formatCurrency, formatDate } from '../../lib/format'
 import type { KnownCustomer } from '../../lib/customers'
@@ -19,6 +20,8 @@ interface CustomerFieldsProps {
   onAddressReferenceChange: (v: string) => void
   deliveryFee: string
   onDeliveryFeeChange: (v: string) => void
+  deliveryZoneId: string
+  onDeliveryZoneChange: (id: string) => void
 }
 
 export function CustomerFields({
@@ -35,7 +38,17 @@ export function CustomerFields({
   onAddressReferenceChange,
   deliveryFee,
   onDeliveryFeeChange,
+  deliveryZoneId,
+  onDeliveryZoneChange,
 }: CustomerFieldsProps) {
+  const zones = useDeliveryZonesStore((s) => s.zones)
+
+  const handleZoneChange = (id: string) => {
+    onDeliveryZoneChange(id)
+    const zone = zones.find((z) => z.id === id)
+    if (zone) onDeliveryFeeChange(String(zone.fee).replace('.', ','))
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-bg-soft p-1">
@@ -102,6 +115,21 @@ export function CustomerFields({
             onChange={(e) => onAddressReferenceChange(e.target.value)}
             placeholder="Perto de… / apto / cor da casa"
           />
+          {zones.length > 0 && (
+            <SelectField
+              label="Bairro"
+              value={deliveryZoneId}
+              onChange={(e) => handleZoneChange(e.target.value)}
+              hint="Preenche a taxa de entrega"
+            >
+              <option value="">Selecione o bairro…</option>
+              {zones.map((z) => (
+                <option key={z.id} value={z.id}>
+                  {z.name} · {formatCurrency(z.fee)}
+                </option>
+              ))}
+            </SelectField>
+          )}
           <TextField
             label="Taxa de entrega"
             value={deliveryFee}
