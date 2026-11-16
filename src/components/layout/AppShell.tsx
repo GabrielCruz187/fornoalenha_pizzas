@@ -5,6 +5,7 @@ import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
 import { ShortcutsHelpModal } from './ShortcutsHelpModal'
+import { PrintAlertBanner } from './PrintAlertBanner'
 import { NAV_SHORTCUT_ROUTES, isTypingTarget } from '../../lib/shortcuts'
 import { PRODUCT_SEARCH_ID } from '../order/ProductPicker'
 
@@ -44,6 +45,7 @@ export function AppShell() {
       <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenuClick={() => setMobileNavOpen(true)} onShortcutsClick={() => setHelpOpen(true)} />
+        <PrintAlertBanner />
         <main className="flex-1 overflow-y-auto">
           {/* mode="wait" was removed: if a route switch interrupts the exit
               animation, AnimatePresence can stall waiting for it and never
