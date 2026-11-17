@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { LayoutDashboard, ClipboardList, BookOpen, Wallet, ChefHat, X } from 'lucide-react'
+import { LayoutDashboard, ClipboardList, BookOpen, Wallet, ChefHat, Flame, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import logo from '../../assets/logo.jpg'
@@ -7,6 +7,7 @@ import { Embers } from './Embers'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Novo Pedido', icon: ChefHat, end: true },
+  { to: '/cozinha', label: 'Cozinha', icon: Flame },
   { to: '/pedidos', label: 'Pedidos', icon: ClipboardList },
   { to: '/cardapio', label: 'Cardápio', icon: BookOpen },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { makeId } from '../lib/id'
+import { NEXT_STATUS } from '../lib/orderFlow'
 import type { NewOrderInput, Order, OrderStatus } from '../types'
 
 interface OrdersState {
@@ -10,6 +11,8 @@ interface OrdersState {
   markPrinted: (id: string) => void
   markPrintError: (id: string, error?: string) => void
   markConcluded: (id: string) => void
+  /** Moves an order one step forward in the kitchen flow (see NEXT_STATUS). */
+  advanceStatus: (id: string) => void
   cancelOrder: (id: string, reason?: string) => void
   registerReprint: (id: string) => void
 }
@@ -56,7 +59,13 @@ export const useOrdersStore = create<OrdersState>()(
         set((state) => ({
           orders: state.orders.map((o) =>
             o.id === id
-              ? { ...o, status: 'impresso' as OrderStatus, printCount: o.printCount + 1, updatedAt: new Date().toISOString() }
+              ? {
+                  ...o,
+                  // Only the first print moves a fresh order to "impresso"; never pull one back from the kitchen flow.
+                  status: o.status === 'novo' || o.status === 'erro_impressao' ? ('impresso' as OrderStatus) : o.status,
+                  printCount: o.printCount + 1,
+                  updatedAt: new Date().toISOString(),
+                }
               : o,
           ),
         })),
@@ -71,6 +80,13 @@ export const useOrdersStore = create<OrdersState>()(
           orders: state.orders.map((o) =>
             o.id === id ? { ...o, status: 'concluido' as OrderStatus, updatedAt: new Date().toISOString() } : o,
           ),
+        })),
+      advanceStatus: (id) =>
+        set((state) => ({
+          orders: state.orders.map((o) => {
+            const next = NEXT_STATUS[o.status]
+            return o.id === id && next ? { ...o, status: next, updatedAt: new Date().toISOString() } : o
+          }),
         })),
       cancelOrder: (id, reason) =>
         set((state) => ({

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Ban, CheckCircle2, MessageCircle, Printer } from 'lucide-react'
+import { ArrowRight, Ban, CheckCircle2, MessageCircle, Printer } from 'lucide-react'
 import { Drawer } from '../ui/Drawer'
 import { Button } from '../ui/Button'
 import { StatusBadge } from '../ui/StatusBadge'
@@ -9,6 +9,7 @@ import { PAYMENT_LABELS, PIZZA_SIZE_LABELS, type Order } from '../../types'
 import { useOrdersStore } from '../../store/useOrdersStore'
 import { usePrintStore } from '../../store/usePrintStore'
 import { whatsappUrl } from '../../lib/whatsapp'
+import { advanceLabel } from '../../lib/orderFlow'
 
 interface OrderDetailDrawerProps {
   order: Order | null
@@ -16,6 +17,7 @@ interface OrderDetailDrawerProps {
 }
 
 export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
+  const advanceStatus = useOrdersStore((s) => s.advanceStatus)
   const markConcluded = useOrdersStore((s) => s.markConcluded)
   const markPrintError = useOrdersStore((s) => s.markPrintError)
   const cancelOrder = useOrdersStore((s) => s.cancelOrder)
@@ -25,6 +27,7 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
   if (!order) return null
 
   const canOperate = order.status !== 'cancelado'
+  const nextStepLabel = advanceLabel(order)
   const confirmUrl = whatsappUrl(order, 'confirmacao')
   const readyUrl = whatsappUrl(order, 'pronto')
 
@@ -136,6 +139,11 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
                     <p className="text-xs text-muted">Telefone inválido. Use DDD + número (ex.: 11 91234-5678).</p>
                   )}
                 </div>
+              )}
+              {nextStepLabel && (
+                <Button icon={<ArrowRight size={15} />} onClick={() => advanceStatus(order.id)}>
+                  {nextStepLabel}
+                </Button>
               )}
               <Button variant="secondary" icon={<Printer size={15} />} onClick={() => requestPrint(order)}>
                 {order.status === 'erro_impressao' ? 'Reimprimir (falha na impressora)' : 'Reimprimir comanda'}

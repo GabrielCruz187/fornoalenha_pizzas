@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Ban, AlertTriangle, PackageCheck } from 'lucide-react'
+import { CheckCircle2, Circle, Ban, AlertTriangle, PackageCheck, Flame, BellRing } from 'lucide-react'
 import { STATUS_LABELS, type OrderStatus } from '../../types'
 import { cn } from '../../lib/cn'
 
@@ -6,6 +6,8 @@ const STATUS_STYLE: Record<OrderStatus, { text: string; bg: string; icon: typeof
   novo: { text: 'text-status-new', bg: 'bg-status-new-bg', icon: Circle },
   impresso: { text: 'text-status-printed', bg: 'bg-status-printed-bg', icon: CheckCircle2 },
   erro_impressao: { text: 'text-status-error', bg: 'bg-status-error-bg', icon: AlertTriangle },
+  preparando: { text: 'text-ember-400', bg: 'bg-ember-500/15', icon: Flame },
+  pronto: { text: 'text-gold-400', bg: 'bg-gold-500/15', icon: BellRing },
   concluido: { text: 'text-status-done', bg: 'bg-status-done-bg', icon: PackageCheck },
   cancelado: { text: 'text-status-cancelled', bg: 'bg-status-cancelled-bg', icon: Ban },
 }

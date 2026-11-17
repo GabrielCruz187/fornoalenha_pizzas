@@ -2,6 +2,7 @@ import { Flame, Keyboard, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useOrdersStore } from '../../store/useOrdersStore'
 import { isSameDay } from '../../lib/format'
+import { ACTIVE_STATUSES } from '../../lib/orderFlow'
 import { ThemeToggle } from './ThemeToggle'
 
 interface TopbarProps {
@@ -19,7 +20,7 @@ export function Topbar({ onMenuClick, onShortcutsClick }: TopbarProps) {
   }, [])
 
   const openToday = orders.filter(
-    (o) => isSameDay(o.createdAt, now.toISOString()) && (o.status === 'novo' || o.status === 'impresso'),
+    (o) => isSameDay(o.createdAt, now.toISOString()) && ACTIVE_STATUSES.includes(o.status),
   ).length
 
   return (

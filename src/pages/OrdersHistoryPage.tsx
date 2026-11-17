@@ -24,6 +24,8 @@ const STATUS_OPTIONS: { value: OrderStatus | 'todos'; label: string }[] = [
   { value: 'novo', label: STATUS_LABELS.novo },
   { value: 'impresso', label: STATUS_LABELS.impresso },
   { value: 'erro_impressao', label: STATUS_LABELS.erro_impressao },
+  { value: 'preparando', label: STATUS_LABELS.preparando },
+  { value: 'pronto', label: STATUS_LABELS.pronto },
   { value: 'concluido', label: STATUS_LABELS.concluido },
   { value: 'cancelado', label: STATUS_LABELS.cancelado },
 ]

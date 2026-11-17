@@ -87,12 +87,21 @@ export interface OrderItem {
   lineTotal: number
 }
 
-export type OrderStatus = 'novo' | 'impresso' | 'erro_impressao' | 'concluido' | 'cancelado'
+export type OrderStatus =
+  | 'novo'
+  | 'impresso'
+  | 'erro_impressao'
+  | 'preparando'
+  | 'pronto'
+  | 'concluido'
+  | 'cancelado'
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   novo: 'Novo',
   impresso: 'Impresso',
   erro_impressao: 'Erro de impressão',
+  preparando: 'Preparando',
+  pronto: 'Pronto',
   concluido: 'Concluído',
   cancelado: 'Cancelado',
 }
