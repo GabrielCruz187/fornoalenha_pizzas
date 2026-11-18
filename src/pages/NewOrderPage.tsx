@@ -1,4 +1,5 @@
-import { Printer } from 'lucide-react'
+import { Pencil, Printer, X } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -9,14 +10,15 @@ import { CartPanel } from '../components/order/CartPanel'
 import { CustomerFields } from '../components/order/CustomerFields'
 import { PaymentFields } from '../components/order/PaymentFields'
 import { Button } from '../components/ui/Button'
-import { buildFixedItem } from '../lib/cart'
+import { buildFixedItem, repriceItem } from '../lib/cart'
 import { parseMoney } from '../lib/parseMoney'
 import { findCustomerByPhone } from '../lib/customers'
-import { formatCurrency } from '../lib/format'
+import { formatCurrency, orderNumberLabel } from '../lib/format'
 import { useOrdersStore } from '../store/useOrdersStore'
+import { useProductsStore } from '../store/useProductsStore'
 import { usePrintStore } from '../store/usePrintStore'
 import { useToastStore } from '../store/useToastStore'
-import type { DeliveryType, OrderItem, PaymentMethod, Product } from '../types'
+import type { DeliveryType, NewOrderInput, Order, OrderItem, PaymentMethod, Product } from '../types'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -27,27 +29,41 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+const moneyText = (n?: number) => (n ? String(n).replace('.', ',') : '')
+
+/** `/?editar=<id>` loads an existing order into the form; the key resets the form state when it changes. */
 export function NewOrderPage() {
+  const [params] = useSearchParams()
+  const editId = params.get('editar')
+  const editingOrder = useOrdersStore((s) => s.orders.find((o) => o.id === editId))
+  return <NewOrderForm key={editingOrder?.id ?? 'new'} editingOrder={editingOrder} />
+}
+
+function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
+  const navigate = useNavigate()
   const createOrder = useOrdersStore((s) => s.createOrder)
+  const updateOrder = useOrdersStore((s) => s.updateOrder)
+  const products = useProductsStore((s) => s.products)
+  const pizzaPricing = useProductsStore((s) => s.pizzaPricing)
   const orders = useOrdersStore((s) => s.orders)
   const requestPrint = usePrintStore((s) => s.requestPrint)
   const pushToast = useToastStore((s) => s.push)
 
-  const [items, setItems] = useState<OrderItem[]>([])
+  const [items, setItems] = useState<OrderItem[]>(editingOrder?.items ?? [])
   const [pizzaModalProduct, setPizzaModalProduct] = useState<Product | null>(null)
   const [variantModalProduct, setVariantModalProduct] = useState<Product | null>(null)
 
-  const [customerName, setCustomerName] = useState('')
-  const [customerPhone, setCustomerPhone] = useState('')
-  const [deliveryType, setDeliveryType] = useState<DeliveryType>('entrega')
-  const [address, setAddress] = useState('')
-  const [addressReference, setAddressReference] = useState('')
-  const [deliveryFee, setDeliveryFee] = useState('')
+  const [customerName, setCustomerName] = useState(editingOrder?.customerName ?? '')
+  const [customerPhone, setCustomerPhone] = useState(editingOrder?.customerPhone ?? '')
+  const [deliveryType, setDeliveryType] = useState<DeliveryType>(editingOrder?.deliveryType ?? 'entrega')
+  const [address, setAddress] = useState(editingOrder?.address ?? '')
+  const [addressReference, setAddressReference] = useState(editingOrder?.addressReference ?? '')
+  const [deliveryFee, setDeliveryFee] = useState(moneyText(editingOrder?.deliveryFee))
   const [deliveryZoneId, setDeliveryZoneId] = useState('')
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('dinheiro')
-  const [changeFor, setChangeFor] = useState('')
-  const [discount, setDiscount] = useState('')
-  const [notes, setNotes] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(editingOrder?.paymentMethod ?? 'dinheiro')
+  const [changeFor, setChangeFor] = useState(moneyText(editingOrder?.changeFor))
+  const [discount, setDiscount] = useState(moneyText(editingOrder?.discount))
+  const [notes, setNotes] = useState(editingOrder?.notes ?? '')
 
   const deliveryFeeValue = deliveryType === 'entrega' ? parseMoney(deliveryFee) : 0
   const discountValue = parseMoney(discount)
@@ -69,6 +85,24 @@ export function NewOrderPage() {
     if (!customerName.trim()) setCustomerName(customer.name)
     if (!address.trim() && customer.address) setAddress(customer.address)
     if (!addressReference.trim() && customer.addressReference) setAddressReference(customer.addressReference)
+  }
+
+  // Re-adds the customer's last order using today's prices; items no longer sold are skipped.
+  const handleRepeatLast = () => {
+    if (!knownCustomer) return
+    const repriced = knownCustomer.lastItems.map((i) => repriceItem(i, products, pizzaPricing))
+    const available = repriced.filter((i): i is OrderItem => i !== null)
+    const skipped = repriced.length - available.length
+    setItems(available)
+    pushToast(
+      skipped > 0
+        ? {
+            variant: 'info',
+            message: 'Último pedido carregado',
+            description: `${skipped} ${skipped === 1 ? 'item indisponível não foi adicionado' : 'itens indisponíveis não foram adicionados'}.`,
+          }
+        : { variant: 'success', message: 'Último pedido carregado' },
+    )
   }
 
   const handleSelectProduct = (product: Product) => {
@@ -115,7 +149,7 @@ export function NewOrderPage() {
       })
       return
     }
-    const order = createOrder({
+    const input: NewOrderInput = {
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim() || undefined,
       deliveryType,
@@ -127,8 +161,14 @@ export function NewOrderPage() {
       deliveryFee: deliveryFeeValue,
       discount: discountValue,
       notes: notes.trim() || undefined,
-    })
-    requestPrint(order)
+    }
+    if (editingOrder) {
+      const updated = updateOrder(editingOrder.id, input)
+      if (updated) requestPrint(updated)
+      navigate('/pedidos')
+      return
+    }
+    requestPrint(createOrder(input))
     resetForm()
   }
 
@@ -146,7 +186,19 @@ export function NewOrderPage() {
 
   return (
     <div>
-      <PageHeader title="Novo Pedido" subtitle="Lançamento rápido para a cozinha" />
+      <PageHeader
+        title={editingOrder ? `Editar pedido ${orderNumberLabel(editingOrder.number)}` : 'Novo Pedido'}
+        subtitle={
+          editingOrder ? 'As alterações geram um novo ticket marcado como ALTERADO' : 'Lançamento rápido para a cozinha'
+        }
+        actions={
+          editingOrder && (
+            <Button variant="ghost" icon={<X size={15} />} onClick={() => navigate('/pedidos')}>
+              Cancelar edição
+            </Button>
+          )
+        }
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]">
         <div className="rounded-xl border border-border bg-surface p-4 lg:h-[74vh]">
@@ -166,6 +218,8 @@ export function NewOrderPage() {
                 customerPhone={customerPhone}
                 onCustomerPhoneChange={handlePhoneChange}
                 knownCustomer={knownCustomer}
+                canRepeatLast={!editingOrder && items.length === 0}
+                onRepeatLast={handleRepeatLast}
                 deliveryType={deliveryType}
                 onDeliveryTypeChange={setDeliveryType}
                 address={address}
@@ -229,11 +283,11 @@ export function NewOrderPage() {
             <Button
               size="lg"
               className="mt-3 w-full"
-              icon={<Printer size={17} />}
+              icon={editingOrder ? <Pencil size={17} /> : <Printer size={17} />}
               disabled={!canSubmit}
               onClick={handleConfirm}
             >
-              Confirmar e Ver Prévia
+              {editingOrder ? 'Salvar alterações e Ver Prévia' : 'Confirmar e Ver Prévia'}
               <kbd className="ml-1 hidden rounded border border-black/25 px-1.5 text-[10px] font-normal sm:inline">Ctrl+Enter</kbd>
             </Button>
           </div>

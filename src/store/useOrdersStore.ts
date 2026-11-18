@@ -13,6 +13,8 @@ interface OrdersState {
   markConcluded: (id: string) => void
   /** Moves an order one step forward in the kitchen flow (see NEXT_STATUS). */
   advanceStatus: (id: string) => void
+  /** Replaces the editable data of an order; returns the updated order. */
+  updateOrder: (id: string, input: NewOrderInput) => Order | null
   cancelOrder: (id: string, reason?: string) => void
   registerReprint: (id: string) => void
 }
@@ -88,6 +90,24 @@ export const useOrdersStore = create<OrdersState>()(
             return o.id === id && next ? { ...o, status: next, updatedAt: new Date().toISOString() } : o
           }),
         })),
+      updateOrder: (id, input) => {
+        const current = get().orders.find((o) => o.id === id)
+        if (!current) return null
+        const { subtotal, total } = computeTotals(input.items, input.deliveryFee, input.discount)
+        const updated: Order = {
+          ...current,
+          ...input,
+          subtotal,
+          total,
+          editCount: (current.editCount ?? 0) + 1,
+          // The changed ticket still has to reach the kitchen; orders already being prepared keep their step.
+          status:
+            current.status === 'impresso' || current.status === 'erro_impressao' ? 'novo' : current.status,
+          updatedAt: new Date().toISOString(),
+        }
+        set((state) => ({ orders: state.orders.map((o) => (o.id === id ? updated : o)) }))
+        return updated
+      },
       cancelOrder: (id, reason) =>
         set((state) => ({
           orders: state.orders.map((o) =>
@@ -103,7 +123,7 @@ export const useOrdersStore = create<OrdersState>()(
               ? {
                   ...o,
                   printCount: o.printCount + 1,
-                  status: o.status === 'erro_impressao' ? ('impresso' as OrderStatus) : o.status,
+                  status: o.status === 'erro_impressao' || o.status === 'novo' ? ('impresso' as OrderStatus) : o.status,
                   updatedAt: new Date().toISOString(),
                 }
               : o,

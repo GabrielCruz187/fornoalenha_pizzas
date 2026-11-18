@@ -31,6 +31,13 @@ export function KitchenTicket({ order }: { order: Order }) {
           COZINHA{isReprint ? ' · REIMPRESSÃO' : ''}
         </div>
         <div style={{ fontSize: 26, fontWeight: 700 }}>{orderNumberLabel(order.number)}</div>
+        {!!order.editCount && (
+          <div
+            style={{ border: '2px solid #000', margin: '4px 0', padding: '2px 0', fontSize: 15, fontWeight: 700, letterSpacing: 1 }}
+          >
+            PEDIDO ALTERADO
+          </div>
+        )}
         <div style={{ fontWeight: 700 }}>{order.deliveryType === 'entrega' ? 'ENTREGA' : 'RETIRADA'}</div>
         <div>{formatDateTime(order.createdAt)}</div>
       </div>

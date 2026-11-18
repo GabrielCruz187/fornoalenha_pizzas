@@ -1,4 +1,4 @@
-import type { Order } from '../types'
+import type { Order, OrderItem } from '../types'
 
 export interface KnownCustomer {
   name: string
@@ -8,6 +8,7 @@ export interface KnownCustomer {
   orderCount: number
   averageTicket: number
   lastOrderAt: string
+  lastItems: OrderItem[]
 }
 
 /** Digits only, without Brazil's country code, so "+55 (11) 91234-5678" matches "11912345678". */
@@ -40,5 +41,6 @@ export function findCustomerByPhone(orders: Order[], phone: string): KnownCustom
     orderCount: matches.length,
     averageTicket: spent / matches.length,
     lastOrderAt: latest.createdAt,
+    lastItems: latest.items,
   }
 }

@@ -65,3 +65,31 @@ export function buildVariantItem(
     lineTotal: variant.price * quantity,
   }
 }
+
+/**
+ * Rebuilds a past order line with today's prices. Returns null when the item
+ * can no longer be sold (removed, inactive or sold out), so the caller can skip it.
+ */
+export function repriceItem(item: OrderItem, products: Product[], pricing: PizzaSizePricing): OrderItem | null {
+  const sellable = (p?: Product): p is Product => !!p && p.active && !p.soldOut
+  let unitPrice: number
+
+  if (item.pricingType === 'pizza') {
+    const flavorNames = item.flavors ?? [item.name]
+    const allAvailable = flavorNames.every((name) => sellable(products.find((p) => p.name === name)))
+    if (!allAvailable || !item.size) return null
+    unitPrice = pizzaUnitPrice(pricing, item.size, !!item.border)
+  } else {
+    const product = products.find((p) => p.id === item.productId)
+    if (!sellable(product)) return null
+    if (item.pricingType === 'variant') {
+      const variant = product.variants?.find((v) => v.label === item.variantLabel)
+      if (!variant) return null
+      unitPrice = variant.price
+    } else {
+      unitPrice = product.price ?? 0
+    }
+  }
+
+  return { ...item, id: makeId('item'), unitPrice, lineTotal: unitPrice * item.quantity }
+}

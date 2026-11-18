@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowRight, Ban, CheckCircle2, MessageCircle, Printer } from 'lucide-react'
+import { ArrowRight, Ban, CheckCircle2, MessageCircle, Pencil, Printer } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { Drawer } from '../ui/Drawer'
 import { Button } from '../ui/Button'
 import { StatusBadge } from '../ui/StatusBadge'
@@ -17,6 +18,7 @@ interface OrderDetailDrawerProps {
 }
 
 export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
+  const navigate = useNavigate()
   const advanceStatus = useOrdersStore((s) => s.advanceStatus)
   const markConcluded = useOrdersStore((s) => s.markConcluded)
   const markPrintError = useOrdersStore((s) => s.markPrintError)
@@ -143,6 +145,18 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
               {nextStepLabel && (
                 <Button icon={<ArrowRight size={15} />} onClick={() => advanceStatus(order.id)}>
                   {nextStepLabel}
+                </Button>
+              )}
+              {order.status !== 'concluido' && (
+                <Button
+                  variant="secondary"
+                  icon={<Pencil size={15} />}
+                  onClick={() => {
+                    onClose()
+                    navigate(`/?editar=${order.id}`)
+                  }}
+                >
+                  Editar pedido
                 </Button>
               )}
               <Button variant="secondary" icon={<Printer size={15} />} onClick={() => requestPrint(order)}>

@@ -1,4 +1,4 @@
-import { Bike, Store, UserCheck } from 'lucide-react'
+import { Bike, Repeat, Store, UserCheck } from 'lucide-react'
 import { SelectField, TextField } from '../ui/FormControls'
 import { useDeliveryZonesStore } from '../../store/useDeliveryZonesStore'
 import { cn } from '../../lib/cn'
@@ -12,6 +12,8 @@ interface CustomerFieldsProps {
   customerPhone: string
   onCustomerPhoneChange: (v: string) => void
   knownCustomer: KnownCustomer | null
+  canRepeatLast: boolean
+  onRepeatLast: () => void
   deliveryType: DeliveryType
   onDeliveryTypeChange: (v: DeliveryType) => void
   address: string
@@ -30,6 +32,8 @@ export function CustomerFields({
   customerPhone,
   onCustomerPhoneChange,
   knownCustomer,
+  canRepeatLast,
+  onRepeatLast,
   deliveryType,
   onDeliveryTypeChange,
   address,
@@ -92,11 +96,21 @@ export function CustomerFields({
           className="-mt-1 flex items-start gap-2 rounded-lg border border-gold-700/40 bg-gold-900/30 px-3 py-2 text-xs text-cream-dim"
         >
           <UserCheck size={15} className="mt-0.5 shrink-0 text-gold-400" />
-          <span>
+          <span className="flex-1">
             <strong className="text-cream">{knownCustomer.name}</strong> · {knownCustomer.orderCount}{' '}
             {knownCustomer.orderCount === 1 ? 'pedido' : 'pedidos'} · ticket médio{' '}
             {formatCurrency(knownCustomer.averageTicket)} · último em {formatDate(knownCustomer.lastOrderAt)}
           </span>
+          {canRepeatLast && (
+            <button
+              type="button"
+              onClick={onRepeatLast}
+              className="flex shrink-0 items-center gap-1 rounded-md border border-gold-600/50 px-2 py-1 font-medium text-gold-300 hover:bg-gold-900/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+            >
+              <Repeat size={12} />
+              Repetir último pedido
+            </button>
+          )}
         </div>
       )}
 

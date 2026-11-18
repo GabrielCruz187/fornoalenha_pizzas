@@ -127,6 +127,8 @@ export interface Order {
   status: OrderStatus
   printCount: number
   cancelReason?: string
+  /** How many times the order was edited after being placed (0/undefined = never). */
+  editCount?: number
 }
 
 export interface NewOrderInput {
