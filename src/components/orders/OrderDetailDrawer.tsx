@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowRight, Ban, CheckCircle2, MessageCircle, Pencil, Printer } from 'lucide-react'
+import { ArrowRight, Ban, CalendarClock, CheckCircle2, MessageCircle, Pencil, Printer } from 'lucide-react'
+import { formatSchedule } from '../../lib/schedule'
 import { useNavigate } from 'react-router-dom'
 import { Drawer } from '../ui/Drawer'
 import { Button } from '../ui/Button'
@@ -41,6 +42,13 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
             <StatusBadge status={order.status} />
             <span className="text-xs text-muted">{formatDateTime(order.createdAt)}</span>
           </div>
+
+          {order.scheduledFor && (
+            <div className="flex items-center gap-2 rounded-lg border border-gold-700/40 bg-gold-900/30 px-3 py-2 text-sm font-medium text-gold-300">
+              <CalendarClock size={15} />
+              Agendado para {formatSchedule(order.scheduledFor, new Date(order.createdAt))}
+            </div>
+          )}
 
           <div className="rounded-lg border border-border bg-bg-soft p-3 text-sm">
             <p className="font-medium text-cream">{order.customerName}</p>

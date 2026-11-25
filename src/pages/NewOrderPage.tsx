@@ -13,6 +13,7 @@ import { Button } from '../components/ui/Button'
 import { buildFixedItem, repriceItem } from '../lib/cart'
 import { parseMoney } from '../lib/parseMoney'
 import { findCustomerByPhone } from '../lib/customers'
+import { formatSchedule, resolveSchedule, toTimeInput } from '../lib/schedule'
 import { formatCurrency, orderNumberLabel } from '../lib/format'
 import { useOrdersStore } from '../store/useOrdersStore'
 import { useProductsStore } from '../store/useProductsStore'
@@ -64,11 +65,17 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
   const [changeFor, setChangeFor] = useState(moneyText(editingOrder?.changeFor))
   const [discount, setDiscount] = useState(moneyText(editingOrder?.discount))
   const [notes, setNotes] = useState(editingOrder?.notes ?? '')
+  const [scheduledTime, setScheduledTime] = useState(editingOrder?.scheduledFor ? toTimeInput(editingOrder.scheduledFor) : '')
 
   const deliveryFeeValue = deliveryType === 'entrega' ? parseMoney(deliveryFee) : 0
   const discountValue = parseMoney(discount)
   const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0)
   const total = Math.max(0, subtotal + deliveryFeeValue - discountValue)
+
+  const scheduledFor = useMemo(
+    () => resolveSchedule(scheduledTime, new Date(), editingOrder?.scheduledFor),
+    [scheduledTime, editingOrder?.scheduledFor],
+  )
 
   const canSubmit = useMemo(
     () => customerName.trim().length > 0 && items.length > 0 && (deliveryType === 'retirada' || address.trim().length > 0),
@@ -138,6 +145,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
     setChangeFor('')
     setDiscount('')
     setNotes('')
+    setScheduledTime('')
   }
 
   const handleConfirm = () => {
@@ -161,6 +169,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
       deliveryFee: deliveryFeeValue,
       discount: discountValue,
       notes: notes.trim() || undefined,
+      scheduledFor,
     }
     if (editingOrder) {
       const updated = updateOrder(editingOrder.id, input)
@@ -220,6 +229,9 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
                 knownCustomer={knownCustomer}
                 canRepeatLast={!editingOrder && items.length === 0}
                 onRepeatLast={handleRepeatLast}
+                scheduledTime={scheduledTime}
+                onScheduledTimeChange={setScheduledTime}
+                scheduleHint={scheduledFor ? formatSchedule(scheduledFor) : undefined}
                 deliveryType={deliveryType}
                 onDeliveryTypeChange={setDeliveryType}
                 address={address}

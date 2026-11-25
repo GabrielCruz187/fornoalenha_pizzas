@@ -129,6 +129,8 @@ export interface Order {
   cancelReason?: string
   /** How many times the order was edited after being placed (0/undefined = never). */
   editCount?: number
+  /** ISO date-time the customer wants the order ready for; undefined = as soon as possible. */
+  scheduledFor?: string
 }
 
 export interface NewOrderInput {
@@ -143,4 +145,5 @@ export interface NewOrderInput {
   deliveryFee: number
   discount: number
   notes?: string
+  scheduledFor?: string
 }

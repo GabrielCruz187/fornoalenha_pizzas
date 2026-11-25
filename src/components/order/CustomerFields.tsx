@@ -1,8 +1,9 @@
-import { Bike, Repeat, Store, UserCheck } from 'lucide-react'
+import { Bike, CalendarClock, Repeat, Store, UserCheck, Zap } from 'lucide-react'
 import { SelectField, TextField } from '../ui/FormControls'
 import { useDeliveryZonesStore } from '../../store/useDeliveryZonesStore'
 import { cn } from '../../lib/cn'
 import { formatCurrency, formatDate } from '../../lib/format'
+import { defaultScheduleTime } from '../../lib/schedule'
 import type { KnownCustomer } from '../../lib/customers'
 import type { DeliveryType } from '../../types'
 
@@ -13,6 +14,10 @@ interface CustomerFieldsProps {
   onCustomerPhoneChange: (v: string) => void
   knownCustomer: KnownCustomer | null
   canRepeatLast: boolean
+  /** '' = as soon as possible, otherwise "HH:MM". */
+  scheduledTime: string
+  onScheduledTimeChange: (v: string) => void
+  scheduleHint?: string
   onRepeatLast: () => void
   deliveryType: DeliveryType
   onDeliveryTypeChange: (v: DeliveryType) => void
@@ -33,6 +38,9 @@ export function CustomerFields({
   onCustomerPhoneChange,
   knownCustomer,
   canRepeatLast,
+  scheduledTime,
+  onScheduledTimeChange,
+  scheduleHint,
   onRepeatLast,
   deliveryType,
   onDeliveryTypeChange,
@@ -74,6 +82,54 @@ export function CustomerFields({
             {label}
           </button>
         ))}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span id="schedule-label" className="text-xs font-medium text-cream-dim">
+          Horário do pedido
+        </span>
+        <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-labelledby="schedule-label"
+            className="grid flex-1 grid-cols-2 gap-1.5 rounded-lg border border-border bg-bg-soft p-1"
+          >
+            {(
+              [
+                { scheduled: false, label: 'Agora', icon: Zap },
+                { scheduled: true, label: 'Agendar', icon: CalendarClock },
+              ] as const
+            ).map(({ scheduled, label, icon: Icon }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={!!scheduledTime === scheduled}
+                onClick={() => onScheduledTimeChange(scheduled ? scheduledTime || defaultScheduleTime(new Date()) : '')}
+                className={cn(
+                  'flex items-center justify-center gap-1.5 rounded-md py-2 text-sm font-medium transition-colors',
+                  !!scheduledTime === scheduled ? 'bg-gold-500 text-[#1a1310]' : 'text-cream-dim hover:bg-surface-hover',
+                )}
+              >
+                <Icon size={15} />
+                {label}
+              </button>
+            ))}
+          </div>
+          {scheduledTime && (
+            <input
+              type="time"
+              aria-label="Horário agendado"
+              value={scheduledTime}
+              onChange={(e) => onScheduledTimeChange(e.target.value)}
+              className="w-28 rounded-lg border border-border bg-bg-soft px-3 py-2.5 text-sm text-cream focus:border-gold-500/70 focus:outline-none focus:ring-1 focus:ring-gold-500/40"
+            />
+          )}
+        </div>
+        {scheduledTime && scheduleHint && (
+          <span className="text-xs text-muted">
+            Entra na fila da cozinha 40 min antes · para {scheduleHint}
+          </span>
+        )}
       </div>
 
       <TextField

@@ -1,4 +1,5 @@
 import { formatCurrency, formatDateTime, orderNumberLabel } from '../../lib/format'
+import { formatSchedule } from '../../lib/schedule'
 import { PAYMENT_LABELS, PIZZA_SIZE_LABELS, type Order } from '../../types'
 
 function Divider() {
@@ -39,6 +40,13 @@ export function KitchenTicket({ order }: { order: Order }) {
           </div>
         )}
         <div style={{ fontWeight: 700 }}>{order.deliveryType === 'entrega' ? 'ENTREGA' : 'RETIRADA'}</div>
+        {order.scheduledFor && (
+          <div
+            style={{ border: '2px solid #000', margin: '4px 0', padding: '2px 0', fontSize: 15, fontWeight: 700 }}
+          >
+            AGENDADO PARA {formatSchedule(order.scheduledFor, new Date(order.createdAt)).toUpperCase()}
+          </div>
+        )}
         <div>{formatDateTime(order.createdAt)}</div>
       </div>
       <Divider />

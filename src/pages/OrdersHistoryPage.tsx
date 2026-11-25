@@ -1,4 +1,5 @@
-import { ClipboardList, Printer, Search } from 'lucide-react'
+import { CalendarClock, ClipboardList, Printer, Search } from 'lucide-react'
+import { formatSchedule } from '../lib/schedule'
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -122,6 +123,12 @@ export function OrdersHistoryPage() {
                   <td className="px-4 py-3">
                     <div className="font-medium text-cream">{orderNumberLabel(order.number)}</div>
                     <div className="text-xs text-muted">{formatTime(order.createdAt)}</div>
+                    {order.scheduledFor && (
+                      <div className="mt-0.5 flex items-center gap-1 text-xs font-medium text-gold-400">
+                        <CalendarClock size={11} />
+                        {formatSchedule(order.scheduledFor, new Date(order.createdAt))}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-cream-dim">{order.customerName}</td>
                   <td className="max-w-[220px] truncate px-4 py-3 text-muted">

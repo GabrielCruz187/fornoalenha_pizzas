@@ -49,6 +49,7 @@ export const useOrdersStore = create<OrdersState>()(
           deliveryFee: input.deliveryFee,
           discount: input.discount,
           notes: input.notes,
+          scheduledFor: input.scheduledFor,
           subtotal,
           total,
           status: 'novo',
