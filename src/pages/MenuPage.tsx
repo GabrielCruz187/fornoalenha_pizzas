@@ -93,7 +93,7 @@ export function MenuPage() {
                       onChange={() => toggleSoldOut(product.id)}
                       className="h-3.5 w-3.5 accent-status-error"
                     />
-                    Esgotado
+                    Produto esgotado
                   </label>
                   <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
                     <input
