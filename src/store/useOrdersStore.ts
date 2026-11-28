@@ -13,6 +13,7 @@ interface OrdersState {
   markConcluded: (id: string) => void
   /** Moves an order one step forward in the kitchen flow (see NEXT_STATUS). */
   advanceStatus: (id: string) => void
+  assignCourier: (id: string, courier: { id: string; name: string } | null) => void
   /** Replaces the editable data of an order; returns the updated order. */
   updateOrder: (id: string, input: NewOrderInput) => Order | null
   cancelOrder: (id: string, reason?: string) => void
@@ -109,6 +110,14 @@ export const useOrdersStore = create<OrdersState>()(
         set((state) => ({ orders: state.orders.map((o) => (o.id === id ? updated : o)) }))
         return updated
       },
+      assignCourier: (id, courier) =>
+        set((state) => ({
+          orders: state.orders.map((o) =>
+            o.id === id
+              ? { ...o, courierId: courier?.id, courierName: courier?.name, updatedAt: new Date().toISOString() }
+              : o,
+          ),
+        })),
       cancelOrder: (id, reason) =>
         set((state) => ({
           orders: state.orders.map((o) =>

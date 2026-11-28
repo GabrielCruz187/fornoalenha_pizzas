@@ -12,6 +12,7 @@ import { useOrdersStore } from '../../store/useOrdersStore'
 import { usePrintStore } from '../../store/usePrintStore'
 import { whatsappUrl } from '../../lib/whatsapp'
 import { advanceLabel } from '../../lib/orderFlow'
+import { CourierSelect } from '../delivery/CourierSelect'
 
 interface OrderDetailDrawerProps {
   order: Order | null
@@ -63,6 +64,13 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
               </p>
             )}
           </div>
+
+          {order.deliveryType === 'entrega' && canOperate && (
+            <label className="flex items-center justify-between gap-3 text-sm text-cream-dim">
+              Entregador
+              <CourierSelect order={order} className="min-w-40" />
+            </label>
+          )}
 
           <div className="flex flex-col gap-2">
             {order.items.map((item) => (

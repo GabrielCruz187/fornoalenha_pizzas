@@ -5,6 +5,7 @@ import type { CashClosingData } from '../lib/dashboardStats'
 export type PrintJob =
   | { type: 'receipt'; order: Order }
   | { type: 'cashClosing'; data: CashClosingData }
+  | { type: 'route'; courierName: string; orders: Order[] }
 
 interface PrintState {
   /** Order whose kitchen ticket is being previewed (before printing). */
@@ -15,6 +16,7 @@ interface PrintState {
   confirmPrint: () => void
   closePreview: () => void
   requestCashClosingPrint: (data: CashClosingData) => void
+  requestRoutePrint: (courierName: string, orders: Order[]) => void
   clear: () => void
 }
 
@@ -28,5 +30,6 @@ export const usePrintStore = create<PrintState>((set, get) => ({
   },
   closePreview: () => set({ preview: null }),
   requestCashClosingPrint: (data) => set({ job: { type: 'cashClosing', data } }),
+  requestRoutePrint: (courierName, orders) => set({ job: { type: 'route', courierName, orders } }),
   clear: () => set({ job: null }),
 }))

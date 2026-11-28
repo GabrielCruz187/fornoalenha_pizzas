@@ -131,6 +131,9 @@ export interface Order {
   editCount?: number
   /** ISO date-time the customer wants the order ready for; undefined = as soon as possible. */
   scheduledFor?: string
+  /** Courier assigned to a delivery order; the name is kept so history survives removing the courier. */
+  courierId?: string
+  courierName?: string
 }
 
 export interface NewOrderInput {

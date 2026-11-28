@@ -5,6 +5,7 @@ import { useToastStore } from '../../store/useToastStore'
 import { orderNumberLabel } from '../../lib/format'
 import { KitchenTicket } from './KitchenTicket'
 import { CashClosingReport } from './CashClosingReport'
+import { RouteSheet } from './RouteSheet'
 
 const PAGE_STYLE_ID = 'dynamic-print-page-style'
 
@@ -36,7 +37,7 @@ export function PrintPortal() {
     if (!job) return
 
     setPageSize(
-      job.type === 'receipt' ? '@page { size: 80mm auto; margin: 0; }' : '@page { size: A4; margin: 14mm; }',
+      job.type === 'cashClosing' ? '@page { size: A4; margin: 14mm; }' : '@page { size: 80mm auto; margin: 0; }',
     )
 
     const frame = requestAnimationFrame(() => {
@@ -53,6 +54,8 @@ export function PrintPortal() {
           message: `Pedido ${orderNumberLabel(order.number)} enviado para impressão`,
           description: 'Se não saiu, use Reimprimir no histórico de pedidos.',
         })
+      } else if (job.type === 'route') {
+        push({ variant: 'success', message: `Rota de ${job.courierName} enviada para impressão` })
       } else {
         push({ variant: 'success', message: 'Fechamento de caixa enviado para impressão' })
       }
@@ -72,6 +75,7 @@ export function PrintPortal() {
       <div className="print-area">
         {job?.type === 'receipt' && <KitchenTicket order={job.order} />}
         {job?.type === 'cashClosing' && <CashClosingReport data={job.data} />}
+        {job?.type === 'route' && <RouteSheet courierName={job.courierName} orders={job.orders} />}
       </div>
     </div>
   )
