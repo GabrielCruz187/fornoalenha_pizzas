@@ -77,3 +77,46 @@ export function computeOrdersPerDay(orders: Order[], days: number) {
   }
   return buckets
 }
+
+export const WEEKDAY_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+
+export interface Heatmap {
+  /** counts[weekday][hour], weekday 0 = Monday. */
+  counts: number[][]
+  max: number
+  total: number
+  /** First and last hour shown (inclusive), trimmed to when orders actually happen. */
+  hours: [number, number]
+  peak: { weekday: number; hour: number; count: number } | null
+}
+
+export function computeHeatmap(orders: Order[]): Heatmap {
+  const counts = Array.from({ length: 7 }, () => new Array<number>(24).fill(0))
+  let total = 0
+  for (const order of orders) {
+    if (order.status === 'cancelado') continue
+    const created = new Date(order.createdAt)
+    counts[(created.getDay() + 6) % 7][created.getHours()] += 1
+    total += 1
+  }
+
+  let max = 0
+  let peak: Heatmap['peak'] = null
+  let minHour = 24
+  let maxHour = -1
+  counts.forEach((row, weekday) =>
+    row.forEach((count, hour) => {
+      if (count === 0) return
+      minHour = Math.min(minHour, hour)
+      maxHour = Math.max(maxHour, hour)
+      if (count > max) {
+        max = count
+        peak = { weekday, hour, count }
+      }
+    }),
+  )
+
+  // Evening default so an empty heatmap still looks like a pizzeria's opening hours.
+  const hours: [number, number] = total === 0 ? [18, 23] : [minHour, maxHour]
+  return { counts, max, total, hours, peak }
+}

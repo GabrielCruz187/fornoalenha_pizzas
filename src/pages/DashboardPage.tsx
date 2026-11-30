@@ -6,10 +6,11 @@ import { StatTile } from '../components/dashboard/StatTile'
 import { PaymentBreakdownChart } from '../components/dashboard/PaymentBreakdownChart'
 import { TopProductsChart } from '../components/dashboard/TopProductsChart'
 import { OrdersTrendChart } from '../components/dashboard/OrdersTrendChart'
+import { OrderHeatmap } from '../components/dashboard/OrderHeatmap'
 import { ChipTabs } from '../components/ui/ChipTabs'
 import { useOrdersStore } from '../store/useOrdersStore'
 import { matchesDateFilter, type DateFilter } from '../lib/orderFilters'
-import { computeKpis, computeOrdersPerDay, computePaymentBreakdown, computeTopProducts } from '../lib/dashboardStats'
+import { computeHeatmap, computeKpis, computeOrdersPerDay, computePaymentBreakdown, computeTopProducts } from '../lib/dashboardStats'
 import { formatCurrency } from '../lib/format'
 
 const formatInt = (n: number) => String(Math.round(n))
@@ -38,6 +39,12 @@ export function DashboardPage() {
   const topProducts = useMemo(() => computeTopProducts(filteredOrders), [filteredOrders])
   const trendDays = PERIOD_OPTIONS.find((p) => p.value === period)?.days ?? 7
   const trendData = useMemo(() => computeOrdersPerDay(orders, trendDays), [orders, trendDays])
+
+  // The heatmap needs enough history to show a pattern, so it ignores the period filter.
+  const heatmap = useMemo(
+    () => computeHeatmap(orders.filter((o) => now.getTime() - new Date(o.createdAt).getTime() <= 30 * 86_400_000)),
+    [orders, now],
+  )
 
   return (
     <div>
@@ -95,6 +102,17 @@ export function DashboardPage() {
       >
         <h2 className="mb-3 text-sm font-semibold text-cream">Pedidos por dia</h2>
         <OrdersTrendChart data={trendData.map((d) => ({ label: d.label, count: d.count }))} />
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.25 }}
+        className="mt-4 rounded-xl border border-border bg-surface p-4"
+      >
+        <h2 className="mb-1 text-sm font-semibold text-cream">Horários de pico</h2>
+        <p className="mb-3 text-xs text-muted">Pedidos por dia da semana e hora · últimos 30 dias</p>
+        <OrderHeatmap data={heatmap} />
       </motion.div>
     </div>
   )
