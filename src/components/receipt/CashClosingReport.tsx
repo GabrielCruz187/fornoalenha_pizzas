@@ -58,6 +58,52 @@ export function CashClosingReport({ data }: { data: CashClosingData }) {
         </tfoot>
       </table>
 
+      {data.cash && (
+        <>
+          <h2 style={{ fontSize: 14, fontWeight: 700, margin: '24px 0 8px' }}>Dinheiro na gaveta</h2>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <tbody>
+              <tr>
+                <td style={bodyCell}>Troco inicial</td>
+                <td style={{ ...bodyCell, textAlign: 'right' }}>{formatCurrency(data.cash.opening)}</td>
+              </tr>
+              <tr>
+                <td style={bodyCell}>Vendas em dinheiro</td>
+                <td style={{ ...bodyCell, textAlign: 'right' }}>+ {formatCurrency(data.cash.cashSales)}</td>
+              </tr>
+              {data.cash.withdrawals.map((w, i) => (
+                <tr key={i}>
+                  <td style={bodyCell}>Saída: {w.description}</td>
+                  <td style={{ ...bodyCell, textAlign: 'right' }}>- {formatCurrency(w.amount)}</td>
+                </tr>
+              ))}
+              <tr>
+                <td style={{ ...bodyCell, fontWeight: 700, borderTop: '2px solid #000' }}>Esperado na gaveta</td>
+                <td style={{ ...bodyCell, fontWeight: 700, borderTop: '2px solid #000', textAlign: 'right' }}>
+                  {formatCurrency(data.cash.expected)}
+                </td>
+              </tr>
+              {data.cash.counted !== undefined && (
+                <tr>
+                  <td style={bodyCell}>Dinheiro contado</td>
+                  <td style={{ ...bodyCell, textAlign: 'right' }}>{formatCurrency(data.cash.counted)}</td>
+                </tr>
+              )}
+              {data.cash.difference !== undefined && (
+                <tr>
+                  <td style={{ ...bodyCell, fontWeight: 700 }}>
+                    {data.cash.difference === 0 ? 'Diferença' : data.cash.difference > 0 ? 'Sobra' : 'Falta'}
+                  </td>
+                  <td style={{ ...bodyCell, fontWeight: 700, textAlign: 'right' }}>
+                    {formatCurrency(Math.abs(data.cash.difference))}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </>
+      )}
+
       <div style={{ marginTop: 60, display: 'flex', gap: 40 }}>
         <div style={{ flex: 1, borderTop: '1px solid #000', paddingTop: 6, fontSize: 11, textAlign: 'center' }}>
           Conferido por

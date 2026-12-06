@@ -3,6 +3,9 @@ import { useMemo, useState } from 'react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { StatTile } from '../components/dashboard/StatTile'
 import { Button } from '../components/ui/Button'
+import { CashDrawerCard } from '../components/cash/CashDrawerCard'
+import { EMPTY_CASH_DAY, useCashStore } from '../store/useCashStore'
+import { computeCashDrawer } from '../lib/cashDrawer'
 import { useOrdersStore } from '../store/useOrdersStore'
 import { usePrintStore } from '../store/usePrintStore'
 import { computeKpis, computePaymentBreakdown, type CashClosingData } from '../lib/dashboardStats'
@@ -21,6 +24,7 @@ export function CashClosingPage() {
   const requestCashClosingPrint = usePrintStore((s) => s.requestCashClosingPrint)
   const palette = useChartPalette()
   const [dateValue, setDateValue] = useState(todayInputValue())
+  const cashDay = useCashStore((s) => s.days[dateValue]) ?? EMPTY_CASH_DAY
 
   const dayOrders = useMemo(() => {
     return orders.filter((o) => {
@@ -32,6 +36,9 @@ export function CashClosingPage() {
 
   const kpis = useMemo(() => computeKpis(dayOrders), [dayOrders])
   const payments = useMemo(() => computePaymentBreakdown(dayOrders), [dayOrders])
+
+  const cashSales = payments.find((p) => p.method === 'dinheiro')?.total ?? 0
+  const drawer = useMemo(() => computeCashDrawer(cashDay, cashSales), [cashDay, cashSales])
 
   const dateLabel = useMemo(
     () => new Date(`${dateValue}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }),
@@ -45,6 +52,17 @@ export function CashClosingPage() {
       cancelledOrders: kpis.cancelled,
       revenue: kpis.revenue,
       payments: payments.map((p) => ({ label: p.label, total: p.total, count: p.count })),
+      cash:
+        cashDay.openingFloat > 0 || cashDay.withdrawals.length > 0 || cashDay.countedCash !== undefined
+          ? {
+              opening: drawer.opening,
+              cashSales: drawer.cashSales,
+              withdrawals: cashDay.withdrawals.map((w) => ({ description: w.description, amount: w.amount })),
+              expected: drawer.expected,
+              counted: drawer.counted,
+              difference: drawer.difference,
+            }
+          : undefined,
     }
     requestCashClosingPrint(data)
   }
@@ -78,6 +96,8 @@ export function CashClosingPage() {
         <StatTile label="Ticket médio" amount={kpis.averageTicket} format={formatCurrency} icon={Receipt} delay={0.1} />
         <StatTile label="Cancelados" amount={kpis.cancelled} format={formatInt} icon={XCircle} delay={0.15} />
       </div>
+
+      <CashDrawerCard dateKey={dateValue} cashSales={cashSales} />
 
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[480px] text-left text-sm">

@@ -51,6 +51,15 @@ export interface CashClosingData {
   cancelledOrders: number
   revenue: number
   payments: { label: string; total: number; count: number }[]
+  /** Cash drawer section; omitted when nothing was recorded for the day. */
+  cash?: {
+    opening: number
+    cashSales: number
+    withdrawals: { description: string; amount: number }[]
+    expected: number
+    counted?: number
+    difference?: number
+  }
 }
 
 export function computeOrdersPerDay(orders: Order[], days: number) {
