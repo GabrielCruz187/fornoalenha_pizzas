@@ -203,7 +203,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
         actions={
           editingOrder && (
             <Button variant="ghost" icon={<X size={15} />} onClick={() => navigate('/pedidos')}>
-              Cancelar edição
+              Cancelar edições
             </Button>
           )
         }
