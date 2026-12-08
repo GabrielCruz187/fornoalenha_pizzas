@@ -4,7 +4,8 @@ import { useDeliveryZonesStore } from '../../store/useDeliveryZonesStore'
 import { cn } from '../../lib/cn'
 import { formatCurrency, formatDate } from '../../lib/format'
 import { defaultScheduleTime } from '../../lib/schedule'
-import type { KnownCustomer } from '../../lib/customers'
+import { phoneKey, type KnownCustomer } from '../../lib/customers'
+import { useCustomerNotesStore } from '../../store/useCustomerNotesStore'
 import type { DeliveryType } from '../../types'
 
 interface CustomerFieldsProps {
@@ -54,6 +55,10 @@ export function CustomerFields({
   onDeliveryZoneChange,
 }: CustomerFieldsProps) {
   const zones = useDeliveryZonesStore((s) => s.zones)
+  const noteKey = phoneKey(customerPhone)
+  const hasValidPhone = noteKey.length >= 10
+  const customerNote = useCustomerNotesStore((s) => s.notes[noteKey] ?? '')
+  const setNote = useCustomerNotesStore((s) => s.setNote)
 
   const handleZoneChange = (id: string) => {
     onDeliveryZoneChange(id)
@@ -168,6 +173,16 @@ export function CustomerFields({
             </button>
           )}
         </div>
+      )}
+
+      {hasValidPhone && (
+        <TextField
+          label="Anotações do cliente"
+          value={customerNote}
+          onChange={(e) => setNote(noteKey, e.target.value)}
+          placeholder="Ex.: sem cebola, portão azul, paga sempre no Pix"
+          hint="Fica salva para os próximos pedidos e sai no ticket"
+        />
       )}
 
       {deliveryType === 'entrega' && (

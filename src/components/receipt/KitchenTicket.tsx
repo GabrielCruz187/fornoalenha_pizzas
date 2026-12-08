@@ -53,6 +53,7 @@ export function KitchenTicket({ order }: { order: Order }) {
       <div>
         <strong>Cliente:</strong> {order.customerName}
       </div>
+      {order.customerNote && <div style={{ fontWeight: 700 }}>ATENÇÃO: {order.customerNote}</div>}
       <Divider />
       {order.items.map((item) => (
         <div key={item.id} style={{ marginBottom: 6 }}>

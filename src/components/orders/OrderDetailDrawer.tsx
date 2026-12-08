@@ -54,6 +54,7 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
           <div className="rounded-lg border border-border bg-bg-soft p-3 text-sm">
             <p className="font-medium text-cream">{order.customerName}</p>
             {order.customerPhone && <p className="text-muted">{order.customerPhone}</p>}
+            {order.customerNote && <p className="mt-1 text-ember-300">{order.customerNote}</p>}
             <p className="mt-1 text-cream-dim">
               {order.deliveryType === 'entrega' ? 'Entrega' : 'Retirada no balcão'}
             </p>

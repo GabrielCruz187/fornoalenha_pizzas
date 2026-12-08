@@ -38,6 +38,7 @@ export function RouteSheet({ courierName, orders }: { courierName: string; order
           {order.customerPhone && <div>Tel: {order.customerPhone}</div>}
           <div style={{ fontWeight: 700 }}>{order.address}</div>
           {order.addressReference && <div>Ref: {order.addressReference}</div>}
+          {order.customerNote && <div>Cliente: {order.customerNote}</div>}
           <div>
             {PAYMENT_LABELS[order.paymentMethod]}
             {order.paymentMethod === 'dinheiro' && !!order.changeFor && order.changeFor > 0

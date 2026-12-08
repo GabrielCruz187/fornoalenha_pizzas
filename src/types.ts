@@ -134,6 +134,8 @@ export interface Order {
   /** Courier assigned to a delivery order; the name is kept so history survives removing the courier. */
   courierId?: string
   courierName?: string
+  /** Fixed note about the customer at the time of the order ("sem cebola", "portão azul"). */
+  customerNote?: string
 }
 
 export interface NewOrderInput {
@@ -149,4 +151,5 @@ export interface NewOrderInput {
   discount: number
   notes?: string
   scheduledFor?: string
+  customerNote?: string
 }

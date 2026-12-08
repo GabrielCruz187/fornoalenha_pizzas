@@ -95,6 +95,7 @@ function OrderCard({ order, now }: { order: Order; now: number }) {
           </li>
         ))}
       </ul>
+      {order.customerNote && <p className="text-xs font-medium text-ember-300">Cliente: {order.customerNote}</p>}
       {order.notes && <p className="text-xs font-medium text-ember-300">Obs do pedido: {order.notes}</p>}
 
       <div className="flex items-center justify-between gap-2 pt-1">

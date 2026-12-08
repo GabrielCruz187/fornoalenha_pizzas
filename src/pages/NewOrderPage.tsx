@@ -12,7 +12,8 @@ import { PaymentFields } from '../components/order/PaymentFields'
 import { Button } from '../components/ui/Button'
 import { buildFixedItem, repriceItem } from '../lib/cart'
 import { parseMoney } from '../lib/parseMoney'
-import { findCustomerByPhone } from '../lib/customers'
+import { findCustomerByPhone, phoneKey } from '../lib/customers'
+import { useCustomerNotesStore } from '../store/useCustomerNotesStore'
 import { formatSchedule, resolveSchedule, toTimeInput } from '../lib/schedule'
 import { formatCurrency, orderNumberLabel } from '../lib/format'
 import { useOrdersStore } from '../store/useOrdersStore'
@@ -148,6 +149,8 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
     setScheduledTime('')
   }
 
+  const customerNotes = useCustomerNotesStore((s) => s.notes)
+
   const handleConfirm = () => {
     if (!canSubmit) {
       pushToast({
@@ -170,6 +173,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
       discount: discountValue,
       notes: notes.trim() || undefined,
       scheduledFor,
+      customerNote: customerNotes[phoneKey(customerPhone)]?.trim() || undefined,
     }
     if (editingOrder) {
       const updated = updateOrder(editingOrder.id, input)
