@@ -102,7 +102,7 @@ export function MenuPage() {
                       onChange={() => toggleActive(product.id)}
                       className="h-3.5 w-3.5 accent-gold-500"
                     />
-                    Ativo
+                    Ativos
                   </label>
                   <div className="flex shrink-0 items-center gap-1">
                     <button
