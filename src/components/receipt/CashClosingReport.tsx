@@ -58,6 +58,13 @@ export function CashClosingReport({ data }: { data: CashClosingData }) {
         </tfoot>
       </table>
 
+      {data.receivable && (
+        <p style={{ fontSize: 12, margin: '16px 0 0' }}>
+          <strong>A receber (fiado em aberto):</strong> {formatCurrency(data.receivable.total)} ·{' '}
+          {data.receivable.count} {data.receivable.count === 1 ? 'pedido' : 'pedidos'}
+        </p>
+      )}
+
       {data.cash && (
         <>
           <h2 style={{ fontSize: 14, fontWeight: 700, margin: '24px 0 8px' }}>Dinheiro na gaveta</h2>

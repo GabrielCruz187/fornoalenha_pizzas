@@ -19,6 +19,8 @@ interface PaymentFieldsProps {
   onDiscountChange: (v: string) => void
   notes: string
   onNotesChange: (v: string) => void
+  onCredit: boolean
+  onOnCreditChange: (v: boolean) => void
 }
 
 export function PaymentFields({
@@ -30,6 +32,8 @@ export function PaymentFields({
   onDiscountChange,
   notes,
   onNotesChange,
+  onCredit,
+  onOnCreditChange,
 }: PaymentFieldsProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -55,7 +59,20 @@ export function PaymentFields({
         })}
       </div>
 
-      {paymentMethod === 'dinheiro' && (
+      <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-bg-soft px-3 py-2.5 text-sm text-cream-dim">
+        <input
+          type="checkbox"
+          checked={onCredit}
+          onChange={(e) => onOnCreditChange(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-gold-500"
+        />
+        <span>
+          <span className="font-medium text-cream">Fica a receber (fiado)</span>
+          <span className="block text-xs text-muted">O cliente paga depois. Dê baixa no Fechamento de Caixa.</span>
+        </span>
+      </label>
+
+      {paymentMethod === 'dinheiro' && !onCredit && (
         <TextField
           label="Troco para"
           value={changeFor}

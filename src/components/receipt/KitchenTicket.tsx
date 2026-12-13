@@ -97,9 +97,10 @@ export function KitchenTicket({ order }: { order: Order }) {
         <span>{formatCurrency(order.total)}</span>
       </div>
       <div style={{ marginTop: 4 }}>
-        <strong>Pagamento:</strong> {PAYMENT_LABELS[order.paymentMethod]}
+        <strong>Pagamento:</strong>{' '}
+        {order.onCredit && !order.paidAt ? 'FIADO (a receber)' : PAYMENT_LABELS[order.paymentMethod]}
       </div>
-      {order.paymentMethod === 'dinheiro' && order.changeFor !== undefined && order.changeFor > 0 && (
+      {order.paymentMethod === 'dinheiro' && !order.onCredit && order.changeFor !== undefined && order.changeFor > 0 && (
         <div>
           <strong>Troco para:</strong> {formatCurrency(order.changeFor)} (levar{' '}
           {formatCurrency(Math.max(0, order.changeFor - order.total))})

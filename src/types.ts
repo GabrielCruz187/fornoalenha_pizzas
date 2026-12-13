@@ -136,6 +136,9 @@ export interface Order {
   courierName?: string
   /** Fixed note about the customer at the time of the order ("sem cebola", "portão azul"). */
   customerNote?: string
+  /** Sold on credit ("fiado"): unpaid until paidAt is set. */
+  onCredit?: boolean
+  paidAt?: string
 }
 
 export interface NewOrderInput {
@@ -152,4 +155,5 @@ export interface NewOrderInput {
   notes?: string
   scheduledFor?: string
   customerNote?: string
+  onCredit?: boolean
 }

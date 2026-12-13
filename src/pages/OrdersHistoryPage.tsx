@@ -1,5 +1,6 @@
 import { CalendarClock, ClipboardList, Printer, Search } from 'lucide-react'
 import { formatSchedule } from '../lib/schedule'
+import { isUnpaid } from '../lib/receivables'
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -135,7 +136,14 @@ export function OrdersHistoryPage() {
                     {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                   </td>
                   <td className="px-4 py-3 text-muted">{PAYMENT_LABELS[order.paymentMethod]}</td>
-                  <td className="px-4 py-3 font-medium text-gold-400">{formatCurrency(order.total)}</td>
+                  <td className="px-4 py-3 font-medium text-gold-400">
+                    {formatCurrency(order.total)}
+                    {isUnpaid(order) && (
+                      <span className="ml-2 rounded-full bg-ember-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-ember-400">
+                        A receber
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={order.status} />
                   </td>

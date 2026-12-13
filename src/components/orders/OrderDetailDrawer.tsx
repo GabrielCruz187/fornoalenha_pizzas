@@ -13,6 +13,8 @@ import { usePrintStore } from '../../store/usePrintStore'
 import { whatsappUrl } from '../../lib/whatsapp'
 import { advanceLabel } from '../../lib/orderFlow'
 import { CourierSelect } from '../delivery/CourierSelect'
+import { SettlePaymentModal } from '../cash/SettlePaymentModal'
+import { isUnpaid } from '../../lib/receivables'
 
 interface OrderDetailDrawerProps {
   order: Order | null
@@ -27,6 +29,7 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
   const cancelOrder = useOrdersStore((s) => s.cancelOrder)
   const requestPrint = usePrintStore((s) => s.requestPrint)
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const [settling, setSettling] = useState(false)
 
   if (!order) return null
 
@@ -43,6 +46,18 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
             <StatusBadge status={order.status} />
             <span className="text-xs text-muted">{formatDateTime(order.createdAt)}</span>
           </div>
+
+          {isUnpaid(order) && (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-ember-400/50 bg-ember-500/10 px-3 py-2 text-sm font-medium text-ember-400">
+              <span>A receber (fiado) · {formatCurrency(order.total)}</span>
+              <Button size="sm" onClick={() => setSettling(true)}>
+                Dar baixa
+              </Button>
+            </div>
+          )}
+          {order.onCredit && order.paidAt && (
+            <p className="text-xs text-muted">Fiado pago em {formatDateTime(order.paidAt)}</p>
+          )}
 
           {order.scheduledFor && (
             <div className="flex items-center gap-2 rounded-lg border border-gold-700/40 bg-gold-900/30 px-3 py-2 text-sm font-medium text-gold-300">
@@ -200,6 +215,8 @@ export function OrderDetailDrawer({ order, onClose }: OrderDetailDrawerProps) {
           )}
         </div>
       </Drawer>
+
+      {settling && <SettlePaymentModal order={order} onClose={() => setSettling(false)} />}
 
       <ConfirmDialog
         open={confirmCancel}

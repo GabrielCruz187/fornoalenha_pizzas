@@ -4,6 +4,8 @@ import { PageHeader } from '../components/layout/PageHeader'
 import { StatTile } from '../components/dashboard/StatTile'
 import { Button } from '../components/ui/Button'
 import { CashDrawerCard } from '../components/cash/CashDrawerCard'
+import { ReceivablesCard } from '../components/cash/ReceivablesCard'
+import { dayKey, isUnpaid, receivedAt } from '../lib/receivables'
 import { EMPTY_CASH_DAY, useCashStore } from '../store/useCashStore'
 import { computeCashDrawer } from '../lib/cashDrawer'
 import { useOrdersStore } from '../store/useOrdersStore'
@@ -35,7 +37,20 @@ export function CashClosingPage() {
   }, [orders, dateValue])
 
   const kpis = useMemo(() => computeKpis(dayOrders), [dayOrders])
-  const payments = useMemo(() => computePaymentBreakdown(dayOrders), [dayOrders])
+  // Money is counted on the day it came in: a fiado paid today shows up today, not on the sale date.
+  const receivedOrders = useMemo(
+    () =>
+      orders.filter((o) => {
+        const at = receivedAt(o)
+        return o.status !== 'cancelado' && !!at && dayKey(at) === dateValue
+      }),
+    [orders, dateValue],
+  )
+  const payments = useMemo(() => computePaymentBreakdown(receivedOrders), [receivedOrders])
+  const receivable = useMemo(() => {
+    const unpaid = orders.filter(isUnpaid)
+    return { count: unpaid.length, total: unpaid.reduce((sum, o) => sum + o.total, 0) }
+  }, [orders])
 
   const cashSales = payments.find((p) => p.method === 'dinheiro')?.total ?? 0
   const drawer = useMemo(() => computeCashDrawer(cashDay, cashSales), [cashDay, cashSales])
@@ -52,6 +67,7 @@ export function CashClosingPage() {
       cancelledOrders: kpis.cancelled,
       revenue: kpis.revenue,
       payments: payments.map((p) => ({ label: p.label, total: p.total, count: p.count })),
+      receivable: receivable.count > 0 ? receivable : undefined,
       cash:
         cashDay.openingFloat > 0 || cashDay.withdrawals.length > 0 || cashDay.countedCash !== undefined
           ? {
@@ -96,6 +112,8 @@ export function CashClosingPage() {
         <StatTile label="Ticket médio" amount={kpis.averageTicket} format={formatCurrency} icon={Receipt} delay={0.1} />
         <StatTile label="Cancelados" amount={kpis.cancelled} format={formatInt} icon={XCircle} delay={0.15} />
       </div>
+
+      <ReceivablesCard />
 
       <CashDrawerCard dateKey={dateValue} cashSales={cashSales} />
 

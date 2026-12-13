@@ -66,6 +66,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
   const [changeFor, setChangeFor] = useState(moneyText(editingOrder?.changeFor))
   const [discount, setDiscount] = useState(moneyText(editingOrder?.discount))
   const [notes, setNotes] = useState(editingOrder?.notes ?? '')
+  const [onCredit, setOnCredit] = useState(editingOrder?.onCredit ?? false)
   const [scheduledTime, setScheduledTime] = useState(editingOrder?.scheduledFor ? toTimeInput(editingOrder.scheduledFor) : '')
 
   const deliveryFeeValue = deliveryType === 'entrega' ? parseMoney(deliveryFee) : 0
@@ -147,6 +148,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
     setDiscount('')
     setNotes('')
     setScheduledTime('')
+    setOnCredit(false)
   }
 
   const customerNotes = useCustomerNotesStore((s) => s.notes)
@@ -173,6 +175,7 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
       discount: discountValue,
       notes: notes.trim() || undefined,
       scheduledFor,
+      onCredit: onCredit || undefined,
       customerNote: customerNotes[phoneKey(customerPhone)]?.trim() || undefined,
     }
     if (editingOrder) {
@@ -259,6 +262,8 @@ function NewOrderForm({ editingOrder }: { editingOrder?: Order }) {
                 onDiscountChange={setDiscount}
                 notes={notes}
                 onNotesChange={setNotes}
+                onCredit={onCredit}
+                onOnCreditChange={setOnCredit}
               />
             </Section>
           </div>

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { makeId } from '../lib/id'
 import { NEXT_STATUS } from '../lib/orderFlow'
-import type { NewOrderInput, Order, OrderStatus } from '../types'
+import type { NewOrderInput, Order, OrderStatus, PaymentMethod } from '../types'
 
 interface OrdersState {
   orders: Order[]
@@ -13,6 +13,8 @@ interface OrdersState {
   markConcluded: (id: string) => void
   /** Moves an order one step forward in the kitchen flow (see NEXT_STATUS). */
   advanceStatus: (id: string) => void
+  /** Records the payment of a fiado order, and how the customer paid. */
+  settleOrder: (id: string, method: PaymentMethod) => void
   assignCourier: (id: string, courier: { id: string; name: string } | null) => void
   /** Replaces the editable data of an order; returns the updated order. */
   updateOrder: (id: string, input: NewOrderInput) => Order | null
@@ -52,6 +54,7 @@ export const useOrdersStore = create<OrdersState>()(
           notes: input.notes,
           scheduledFor: input.scheduledFor,
           customerNote: input.customerNote,
+          onCredit: input.onCredit,
           subtotal,
           total,
           status: 'novo',
@@ -111,6 +114,14 @@ export const useOrdersStore = create<OrdersState>()(
         set((state) => ({ orders: state.orders.map((o) => (o.id === id ? updated : o)) }))
         return updated
       },
+      settleOrder: (id, method) =>
+        set((state) => ({
+          orders: state.orders.map((o) =>
+            o.id === id
+              ? { ...o, paymentMethod: method, paidAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+              : o,
+          ),
+        })),
       assignCourier: (id, courier) =>
         set((state) => ({
           orders: state.orders.map((o) =>

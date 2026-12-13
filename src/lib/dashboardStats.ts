@@ -51,6 +51,8 @@ export interface CashClosingData {
   cancelledOrders: number
   revenue: number
   payments: { label: string; total: number; count: number }[]
+  /** Fiado still unpaid, from all days. */
+  receivable?: { count: number; total: number }
   /** Cash drawer section; omitted when nothing was recorded for the day. */
   cash?: {
     opening: number

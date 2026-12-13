@@ -40,8 +40,8 @@ export function RouteSheet({ courierName, orders }: { courierName: string; order
           {order.addressReference && <div>Ref: {order.addressReference}</div>}
           {order.customerNote && <div>Cliente: {order.customerNote}</div>}
           <div>
-            {PAYMENT_LABELS[order.paymentMethod]}
-            {order.paymentMethod === 'dinheiro' && !!order.changeFor && order.changeFor > 0
+            {order.onCredit && !order.paidAt ? 'FIADO - não cobrar' : PAYMENT_LABELS[order.paymentMethod]}
+            {order.paymentMethod === 'dinheiro' && !order.onCredit && !!order.changeFor && order.changeFor > 0
               ? ` · troco p/ ${formatCurrency(order.changeFor)} (levar ${formatCurrency(Math.max(0, order.changeFor - order.total))})`
               : ''}
           </div>
