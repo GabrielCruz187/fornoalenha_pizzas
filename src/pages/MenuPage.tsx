@@ -43,7 +43,7 @@ export function MenuPage() {
               setFormOpen(true)
             }}
           >
-          Adicionar novo item
+          Adicionar novos itens
           </Button>
         }
       />
