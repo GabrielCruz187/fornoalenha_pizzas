@@ -98,7 +98,7 @@ export function CashClosingPage() {
               className="rounded-lg border border-border bg-bg-soft px-3 py-2 text-sm text-cream focus:border-gold-500/70 focus:outline-none"
             />
             <Button icon={<Printer size={16} />} onClick={handlePrint}>
-              Imprimir fechamento
+              Imprimir fechamento do dia 
             </Button>
           </div>
         }
