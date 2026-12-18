@@ -148,7 +148,7 @@ export function KitchenPage() {
             <section aria-label="Agendados" className="mb-4 rounded-xl border border-gold-700/40 bg-surface-raised p-3">
               <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-cream">
                 <CalendarClock size={15} className="text-gold-400" />
-                Agendados
+                pedidos agendados
                 <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-muted">
                   {scheduled.length}
                 </span>
