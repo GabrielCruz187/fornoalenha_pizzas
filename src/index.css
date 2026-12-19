@@ -125,7 +125,26 @@
   animation: toast-countdown 4.2s linear forwards;
 }
 
+/* Red breathing glow for orders that have waited far too long */
+@keyframes late-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 83, 75, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(229, 83, 75, 0.28); }
+}
+.late-pulse {
+  animation: late-pulse 2s ease-in-out infinite;
+}
+
+/* Heatmap cells pop in as a diagonal wave (delay set inline per cell) */
+@keyframes cell-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+.cell-in {
+  animation: cell-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .late-pulse, .cell-in { animation: none; }
   .toast-countdown { animation: none; }
   .spotlight::before { transition: none; }
   .ember-particle, .glow-pulse, .animate-flicker { animation: none; }

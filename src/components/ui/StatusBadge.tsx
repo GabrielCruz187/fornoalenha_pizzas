@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { CheckCircle2, Circle, Ban, AlertTriangle, PackageCheck, Flame, BellRing } from 'lucide-react'
 import { STATUS_LABELS, type OrderStatus } from '../../types'
 import { cn } from '../../lib/cn'
@@ -16,7 +17,11 @@ export function StatusBadge({ status, className }: { status: OrderStatus; classN
   const style = STATUS_STYLE[status]
   const Icon = style.icon
   return (
-    <span
+    <motion.span
+      key={status}
+      initial={{ scale: 0.8, opacity: 0.4 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 22 }}
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
         style.text,
@@ -26,6 +31,6 @@ export function StatusBadge({ status, className }: { status: OrderStatus; classN
     >
       <Icon size={13} strokeWidth={2.5} />
       {STATUS_LABELS[status]}
-    </span>
+    </motion.span>
   )
 }

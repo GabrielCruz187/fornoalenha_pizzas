@@ -54,23 +54,41 @@ export function CartPanel({ items, onUpdateQuantity, onRemove }: CartPanelProps)
             </div>
             <div className="mt-2 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.8 }}
                   onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
                   aria-label="Diminuir quantidade"
                   className="flex h-6 w-6 items-center justify-center rounded border border-border-strong text-cream-dim hover:bg-surface-hover"
                 >
                   <Minus size={12} />
-                </button>
-                <span className="w-4 text-center text-xs font-semibold text-cream">{item.quantity}</span>
-                <button
+                </motion.button>
+                <motion.span
+                  key={item.quantity}
+                  initial={{ y: -6, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.15 }}
+                  className="w-4 text-center text-xs font-semibold text-cream"
+                >
+                  {item.quantity}
+                </motion.span>
+                <motion.button
+                  whileTap={{ scale: 0.8 }}
                   onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
                   aria-label="Aumentar quantidade"
                   className="flex h-6 w-6 items-center justify-center rounded border border-border-strong text-cream-dim hover:bg-surface-hover"
                 >
                   <Plus size={12} />
-                </button>
+                </motion.button>
               </div>
-              <span className="text-sm font-semibold text-gold-400">{formatCurrency(item.lineTotal)}</span>
+              <motion.span
+                key={item.lineTotal}
+                initial={{ y: 5, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.18 }}
+                className="text-sm font-semibold text-gold-400"
+              >
+                {formatCurrency(item.lineTotal)}
+              </motion.span>
             </div>
           </motion.li>
         ))}

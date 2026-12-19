@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { Flame, Keyboard, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useOrdersStore } from '../../store/useOrdersStore'
@@ -35,13 +36,18 @@ export function Topbar({ onMenuClick, onShortcutsClick }: TopbarProps) {
 
       <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
         {openToday > 0 && (
-          <div className="flex items-center gap-2 rounded-full border border-ember-700/40 bg-ember-700/10 px-3 py-1.5 text-xs font-medium text-ember-300">
+          <motion.div
+            key={openToday}
+            initial={{ scale: 1.18 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 14 }}
+            className="flex items-center gap-2 rounded-full border border-ember-700/40 bg-ember-700/10 px-3 py-1.5 text-xs font-medium text-ember-300">
             <Flame size={14} className="animate-flicker" />
             <span className="hidden sm:inline">
               {openToday} pedido{openToday === 1 ? '' : 's'} em aberto hoje
             </span>
             <span className="sm:hidden">{openToday} em aberto</span>
-          </div>
+          </motion.div>
         )}
         <div className="text-right">
           <div className="text-sm font-medium text-cream">

@@ -51,7 +51,7 @@ function OrderCard({ order, now }: { order: Order; now: number }) {
       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
       className={cn(
         'flex flex-col gap-2 rounded-xl border bg-surface p-3',
-        veryLate ? 'border-status-error/60' : late ? 'border-ember-400/60' : 'border-border',
+        veryLate ? 'late-pulse border-status-error/60' : late ? 'border-ember-400/60' : 'border-border',
       )}
     >
       <div className="flex items-center justify-between gap-2">

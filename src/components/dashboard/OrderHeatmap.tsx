@@ -48,15 +48,16 @@ export function OrderHeatmap({ data }: { data: Heatmap }) {
                 <th scope="row" className="pr-2 text-left font-normal text-muted">
                   {label}
                 </th>
-                {hours.map((hour) => {
+                {hours.map((hour, hourIndex) => {
                   const count = data.counts[weekday][hour]
                   const ratio = data.max ? count / data.max : 0
                   return (
                     <td
                       key={hour}
                       title={`${WEEKDAY_NAMES[weekday]}, ${pad(hour)}h: ${count} ${count === 1 ? 'pedido' : 'pedidos'}`}
-                      className="h-8 rounded-md font-medium"
+                      className="cell-in h-8 rounded-md font-medium"
                       style={{
+                        animationDelay: `${(weekday + hourIndex) * 25}ms`,
                         background:
                           count === 0
                             ? 'transparent'

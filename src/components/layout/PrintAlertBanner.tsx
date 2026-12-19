@@ -53,7 +53,14 @@ export function PrintAlertBanner() {
           className="overflow-hidden border-b border-status-error/40 bg-status-error-bg"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
-            <AlertTriangle size={16} className="shrink-0 text-status-error" />
+            <motion.span
+              aria-hidden
+              className="flex shrink-0"
+              animate={{ rotate: [0, -14, 14, -9, 9, 0] }}
+              transition={{ duration: 0.7, repeat: Infinity, repeatDelay: 3 }}
+            >
+              <AlertTriangle size={16} className="text-status-error" />
+            </motion.span>
             <p className="min-w-0 flex-1 text-sm text-status-error">
               <strong>
                 {first.status === 'erro_impressao'

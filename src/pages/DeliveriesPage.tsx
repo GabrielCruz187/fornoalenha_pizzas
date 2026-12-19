@@ -1,4 +1,5 @@
 import { Bike, Plus, Printer, Trash2, UserRound } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Button } from '../components/ui/Button'
@@ -97,7 +98,11 @@ export function DeliveriesPage() {
       ) : (
         <div className="flex flex-col gap-4">
           {unassigned.length > 0 && (
-            <section className="rounded-xl border border-ember-400/40 bg-surface p-4">
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-xl border border-ember-400/40 bg-surface p-4"
+            >
               <h2 className="text-sm font-semibold text-cream">
                 Sem entregador{' '}
                 <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-medium text-muted">
@@ -109,15 +114,21 @@ export function DeliveriesPage() {
                   <DeliveryRow key={o.id} order={o} />
                 ))}
               </ul>
-            </section>
+            </motion.section>
           )}
 
-          {couriers.map((courier) => {
+          {couriers.map((courier, index) => {
             const mine = deliveries.filter((o) => o.courierId === courier.id)
             const pending = mine.filter((o) => o.status !== 'concluido')
             const feeTotal = mine.reduce((sum, o) => sum + o.deliveryFee, 0)
             return (
-              <section key={courier.id} className="rounded-xl border border-border bg-surface p-4">
+              <motion.section
+                key={courier.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 * (index + 1), duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-xl border border-border bg-surface p-4"
+              >
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <div className="min-w-0 flex-1">
                     <h2 className="font-display text-base font-semibold text-cream">{courier.name}</h2>
@@ -153,7 +164,7 @@ export function DeliveriesPage() {
                 ) : (
                   <p className="mt-2 text-xs text-muted-dim">Nenhuma entrega atribuída hoje.</p>
                 )}
-              </section>
+              </motion.section>
             )
           })}
         </div>
