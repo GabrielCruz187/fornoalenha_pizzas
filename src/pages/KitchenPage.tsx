@@ -72,7 +72,7 @@ function OrderCard({ order, now }: { order: Order; now: number }) {
       {order.scheduledFor && (
         <p className="flex items-center gap-1.5 text-xs font-semibold text-gold-300">
           <CalendarClock size={13} />
-         Pedido agendado para {formatSchedule(order.scheduledFor, new Date(now))}
+         Pedidos agendado para {formatSchedule(order.scheduledFor, new Date(now))}
         </p>
       )}
       <div className="flex items-center gap-1.5 text-xs text-cream-dim">
