@@ -164,7 +164,7 @@ export function KitchenPage() {
                       {order.customerName} · {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                     </span>
                     <Button size="sm" variant="secondary" onClick={() => advance(order.id)}>
-                      Iniciar agora
+                      Iniciar agora:
                     </Button>
                   </li>
                 ))}
